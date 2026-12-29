@@ -98,7 +98,7 @@ export class Room {
     this.phase = 'playing';
     this.game = new Game(
       this,
-      shuffle(present, randomInt).map((p) => ({ id: p.id, name: p.name, color: p.color })),
+      present.map((p) => ({ id: p.id, name: p.name, color: p.color })),
       imposters,
       pick.word,
       pick.category,

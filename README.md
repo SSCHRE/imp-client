@@ -104,7 +104,7 @@ Sound effects are tiny WebAudio beeps generated in the browser, there are no aud
 1. The host picks settings (categories, imposters, hints, word language) and presses Start. At least 3 connected players are needed.
 2. The server picks a secret word from the selected categories in the room's word language (the host's setting) and randomly picks the imposters. Auto uses 1 imposter below 6 players, 2 for 6 to 9 and 3 from 10 (rooms hold up to 12 players). A chosen number is capped so imposters are always fewer than half of the players.
 3. Crewmates see the word. Imposters never receive it; with hints on they see the category.
-4. Hint phase: players take turns in random order and give a hint in the chat. A hint can be a word or a few sentences, up to 200 characters. Each turn lasts 30 seconds by default and is skipped when time runs out or the player is offline.
+4. Hint phase: players take turns in the order they joined the room, the same every round, and give a hint in the chat. A hint can be a word or a few sentences, up to 200 characters. Each turn lasts 30 seconds by default and is skipped when time runs out or the player is offline.
 5. Vote phase: everyone votes for who they think an imposter is (60 seconds, or until all have voted). The host can end voting early.
 6. Result: the N most voted players, where N is the number of imposters, are the suspects. The crew wins only if the suspects are exactly the imposters with no tie at the cutoff. Otherwise the imposters win.
 7. If the crew caught the imposters, each imposter gets one guess (25 seconds) at the secret word, at most 40 characters on one line. A correct guess turns the round into an imposter win.

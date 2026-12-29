@@ -20,7 +20,9 @@ check('7 players: imposters never get the word', imps.every((p) => p.secret.word
 
 await playHints(players);
 await until(() => host.room.game.stage === 'vote', 'vote stage');
-check('7 players: everyone hinted in order', host.room.game.hints.length === 7 && host.room.game.hints.every((h) => h.text));
+const inJoinOrder = () => host.room.game.hints.map((h) => h.playerId).join() === host.room.players.map((p) => p.id).join();
+check('7 players: turns follow join order, creator first', inJoinOrder() && host.room.game.hints[0].playerId === host.id);
+check('7 players: everyone hinted', host.room.game.hints.length === 7 && host.room.game.hints.every((h) => h.text));
 
 crew.slice(0, 3).forEach((p) => p.send({ type: 'vote', target: imps[0].id }));
 crew.slice(3).forEach((p) => p.send({ type: 'vote', target: imps[1].id }));
@@ -45,6 +47,7 @@ crew = crewOf(players);
 check('7 players: next round reshuffles with 2 imposters', imps.length === 2 && crew.length === 5);
 await playHints(players);
 await until(() => host.room.game.stage === 'vote', 'vote stage 2');
+check('7 players: same order in the next round', inJoinOrder());
 const before = Object.fromEntries(imps.map((p) => [p.id, score(p.id)]));
 players.forEach((p) => p.send({ type: 'vote', target: p.id === crew[0].id ? crew[1].id : crew[0].id }));
 await until(() => host.room.phase === 'reveal', 'reveal 2');
