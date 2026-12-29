@@ -153,14 +153,14 @@ export class Room {
     this.game?.presence();
   }
 
-  detach(playerId: string, onEmpty: () => void) {
+  detach(playerId: string, send: Send, onEmpty: () => void) {
     const member = this.members.get(playerId);
-    if (!member) return;
+    if (!member || member.send !== send) return;
     member.send = null;
     member.player.connected = false;
     this.broadcastState();
-    member.timer = setTimeout(() => this.remove(playerId, onEmpty), config.graceMs);
-    if (playerId === this.hostId) this.passHost(false);
+    const grace = playerId === this.hostId ? config.hostGraceMs : config.graceMs;
+    member.timer = setTimeout(() => this.remove(playerId, onEmpty), grace);
     this.game?.presence();
   }
 
@@ -175,20 +175,18 @@ export class Room {
       return;
     }
     this.system('left', { name: member.player.name });
-    if (playerId === this.hostId) this.passHost(true);
+    if (playerId === this.hostId) this.passHost();
     else this.broadcastState();
     this.game?.playerLeft(playerId);
   }
 
-  passHost(announce: boolean) {
+  passHost() {
     const next =
       [...this.members.values()].find((m) => m.player.connected && m.player.id !== this.hostId) ??
       [...this.members.values()].find((m) => m.player.id !== this.hostId);
     if (!next) return;
     this.hostId = next.player.id;
-    if (announce) {
-      this.system('host', { name: next.player.name });
-    }
+    this.system('host', { name: next.player.name });
     this.broadcastState();
   }
 

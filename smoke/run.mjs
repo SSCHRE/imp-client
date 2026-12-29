@@ -8,7 +8,7 @@ const server = join(here, '..', 'server', 'dist', 'index.js');
 const suites = [
   { file: 'game.mjs', port: 3101, env: {} },
   { file: 'players.mjs', port: 3102, env: {} },
-  { file: 'timers.mjs', port: 3103, env: { HINT_SECONDS: '1', VOTE_SECONDS: '1.5', GUESS_SECONDS: '1.5', OFFLINE_GRACE_SECONDS: '1.5' } },
+  { file: 'timers.mjs', port: 3103, env: { HINT_SECONDS: '1', VOTE_SECONDS: '1.5', GUESS_SECONDS: '1.5', OFFLINE_GRACE_SECONDS: '1.5', HOST_GRACE_SECONDS: '4' } },
 ];
 
 function run(command, args, env) {

@@ -71,11 +71,47 @@ await until(() => host.room.players.length === 2, 'in-game removal', 4000);
 await until(() => host.room.phase === 'reveal', 'cancelled round', 3000);
 check('offline: round cancelled when too few players remain', host.room.game.reveal.outcome === 'cancelled');
 
-const rest = players[1];
-host.ws.close();
-await until(() => rest.room.hostId !== host.id, 'host passes on');
-check('offline host: host moves to a present player', rest.room.hostId === rest.id);
-await until(() => rest.room.players.length === 1, 'host removal', 4000);
-check('offline host: host removed after the grace period', rest.room.players[0].id === rest.id);
+const crew = await makeRoom(3);
+const creator = crew[0];
+creator.send({ type: 'start' });
+await until(() => creator.room.phase === 'reveal', 'silent round', 9000);
+const winner = crew.slice(1).find((p) => p.secret.role === 'imposter') ?? crew[1];
+const other = crew.slice(1).find((p) => p !== winner);
+check('creator: imposters win the silent round', creator.room.game.reveal.outcome === 'imposters');
+
+const tryControls = async (client) => {
+  const before = client.errors().filter((e) => e === 'not_host').length;
+  for (const type of ['start', 'next', 'lobby', 'endVote', 'settings']) client.send({ type });
+  await wait(150);
+  return client.errors().filter((e) => e === 'not_host').length - before === 5 && client.room.phase === 'reveal' && client.room.round === 1;
+};
+check('creator present: another player has no controls', await tryControls(winner));
+
+creator.ws.close();
+await until(() => winner.room.players.find((p) => p.id === creator.id)?.connected === false, 'creator offline');
+check('creator offline: stays host', winner.room.hostId === creator.id);
+check('creator offline: another player still has no controls', await tryControls(winner));
+await wait(2000);
+check('creator offline: kept longer than other players', winner.room.hostId === creator.id && winner.room.players.length === 3);
+
+const returned = await Client.open();
+returned.send({ type: 'rejoin', code: creator.room.code, token: creator.token });
+await until(() => returned.room, 'creator back');
+check('creator back: still host', returned.room.hostId === creator.id && returned.id === creator.id);
+
+const second = await Client.open();
+second.send({ type: 'rejoin', code: creator.room.code, token: creator.token });
+await until(() => second.room, 'second connection');
+returned.ws.close();
+await wait(150);
+check('creator refresh: late close of the old connection is ignored', winner.room.players.find((p) => p.id === creator.id).connected);
+second.send({ type: 'next' });
+await until(() => second.room.round === 2, 'creator starts next round');
+check('creator back: can start the next round', second.room.phase === 'playing');
+
+second.ws.close();
+await until(() => winner.room.hostId !== creator.id, 'host passes on', 6000);
+check('creator gone: host passes on after the longer wait', winner.room.players.length === 2 && [winner.id, other.id].includes(winner.room.hostId));
+check('creator gone: announced in chat', systemEvents(winner, 'host').length === 1);
 
 process.exit(process.exitCode ?? 0);

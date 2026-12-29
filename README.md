@@ -63,6 +63,7 @@ The server reads these environment variables, all optional:
 | `VOTE_SECONDS` | 60 | Time for the vote phase |
 | `GUESS_SECONDS` | 25 | Time for the imposter guess |
 | `OFFLINE_GRACE_SECONDS` | 30 | How long a disconnected player is kept before removal |
+| `HOST_GRACE_SECONDS` | 300 | The same for the host, who keeps the role during that time |
 
 Fractions work too (`HINT_SECONDS=0.5`). The smoke tests use short values to exercise the timeouts.
 
@@ -110,6 +111,6 @@ Sound effects are tiny WebAudio beeps generated in the browser, there are no aud
 8. Scores: every crewmate gets 1 point when the crew wins, every imposter gets 2 points when the imposters win. Scores stay for the whole room.
 9. After the reveal only the host sees Next round (same players, new word, reshuffled imposters) and Back to lobby (to change settings).
 
-Players who join during a round spectate and chat until the next round. If a player disconnects their turn is skipped; after 30 seconds offline (by default) they are removed. If the host leaves, host moves to another player. If a round drops below 3 players or loses all its imposters or crewmates, it is cancelled without points.
+Players who join during a round spectate and chat until the next round. If a player disconnects their turn is skipped; after 30 seconds offline (by default) they are removed. The room creator stays host while disconnected (refresh, locked phone) and nobody else can start or continue a game. Only when the creator presses Leave, or stays away for 5 minutes (by default), does host move to another player, with a message in the chat. If a round drops below 3 players or loses all its imposters or crewmates, it is cancelled without points.
 
 Words live in `shared/src/data.ts` as `english|dutch` lines per category. A line without a Dutch part uses the English word in both languages (names and loanwords). Rebuild the shared package (`npm run build -w shared`) after editing it.

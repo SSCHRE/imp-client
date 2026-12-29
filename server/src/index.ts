@@ -92,7 +92,7 @@ wss.on('connection', (socket: WebSocket) => {
   socket.on('close', () => {
     if (!session) return;
     const { room, playerId } = session;
-    room.detach(playerId, dropRoom(room));
+    room.detach(playerId, send, dropRoom(room));
     session = null;
   });
 

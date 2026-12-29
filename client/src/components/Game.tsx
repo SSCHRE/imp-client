@@ -27,6 +27,7 @@ interface Props {
 export function Game({ room, game, playerId, intro, staged, onVote, onEndVote, onNext, onLobby, onLeave }: Props) {
   const { t } = useI18n();
   const isHost = room.hostId === playerId;
+  const host = room.players.find((p) => p.id === room.hostId);
   const { secret } = room;
   const reveal = game.reveal;
   const present = new Set(room.players.map((p) => p.id));
@@ -235,7 +236,7 @@ export function Game({ room, game, playerId, intro, staged, onVote, onEndVote, o
               </button>
             </>
           ) : (
-            <p className="muted center">{t('waitingHostNext')}</p>
+            <p className="muted center">{host && !host.connected ? t('hostAway', { name: host.name }) : t('waitingHostNext')}</p>
           )}
         </div>
         {staged && won && <Confetti wait={verdictAt} />}

@@ -17,11 +17,13 @@ interface Props {
 export function Lobby({ room, playerId, onSettings, onStart, onLeave }: Props) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const isHost = room.hostId === playerId;
   const joined = useAdded(room.players.map((p) => p.id));
   const host = room.players.find((p) => p.id === room.hostId);
   const link = `${location.origin}/online/${room.code}`;
   const { settings } = room;
+  const settingsOpen = expanded || settings.categories.length === 0;
   const canStart = room.players.filter((p) => p.connected).length >= 3 && settings.categories.length > 0;
 
   const copy = async () => {
@@ -70,9 +72,20 @@ export function Lobby({ room, playerId, onSettings, onStart, onLeave }: Props) {
       </section>
 
       {isHost && (
-        <section className="card">
-          <h3>{t('editSettings')}</h3>
-          <SettingsForm settings={settings} onChange={onSettings} />
+        <section className={settingsOpen ? 'card fold open' : 'card fold'}>
+          <h3>
+            <button type="button" className="fold-head" aria-expanded={settingsOpen} aria-controls="room-settings" onClick={() => setExpanded(!settingsOpen)}>
+              {t('editSettings')}
+              <svg className="chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+          </h3>
+          <div className="fold-body" id="room-settings">
+            <div>
+              <SettingsForm settings={settings} onChange={onSettings} />
+            </div>
+          </div>
         </section>
       )}
 
@@ -109,7 +122,7 @@ export function Lobby({ room, playerId, onSettings, onStart, onLeave }: Props) {
             {!canStart && <p className="muted center">{t('needPlayers')}</p>}
           </>
         ) : (
-          <p className="muted center">{t('waitingForHost')}</p>
+          <p className="muted center">{host && !host.connected ? t('hostAway', { name: host.name }) : t('waitingForHost')}</p>
         )}
         <button type="button" className="btn secondary large" onClick={onLeave}>
           {t('leaveRoom')}

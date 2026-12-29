@@ -8,4 +8,5 @@ export const config = {
   voteMs: seconds('VOTE_SECONDS', 60),
   guessMs: seconds('GUESS_SECONDS', 25),
   graceMs: seconds('OFFLINE_GRACE_SECONDS', 30),
+  hostGraceMs: seconds('HOST_GRACE_SECONDS', 300),
 };

@@ -815,6 +815,7 @@ button:focus-visible,
 .chip.selectable::after,
 .slider button::after,
 .chat-bar::after,
+.fold-head::after,
 .round-btn::after,
 .icon-btn::after {
   content: '';
@@ -864,6 +865,7 @@ button:focus-visible,
     opacity: 0.65;
   }
 
+  .fold-head:hover .chevron,
   .chat-bar:hover .chevron {
     animation: hop 0.6s ease-in-out infinite;
   }
@@ -877,6 +879,56 @@ button:focus-visible,
   transform: translateX(-100%);
   animation: shine 3.5s ease-in-out infinite;
   pointer-events: none;
+}
+
+.card.fold {
+  gap: 0;
+  padding: 0;
+}
+
+.fold-head {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.fold.open .chevron {
+  transform: rotate(180deg);
+}
+
+.fold-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.35s ease,
+    opacity 0.25s,
+    visibility 0.35s;
+}
+
+.fold.open .fold-body {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+}
+
+.fold-body > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fold-body .settings {
+  padding: 4px 20px;
 }
 
 .btn.primary.copied {
