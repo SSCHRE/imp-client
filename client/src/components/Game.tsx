@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { findCategory } from '../categories';
 import { useI18n, type Key } from '../i18n';
 import { delay, reducedMotion, useAdded } from '../motion';
+import { rememberWord } from '../recentWords';
 import { play } from '../sound';
 import type { GameView, RoomView } from '../types';
 import { Avatar } from './Avatar';
@@ -39,6 +40,7 @@ export function Game({ room, game, playerId, intro, staged, onVote, onEndVote, o
   const myTurn = game.stage === 'hints' && game.turnId === playerId;
   const hasVoted = useAdded(game.voted);
   const outcome = reveal?.outcome ?? null;
+  const knownWord = reveal?.word ?? secret?.word;
   const stage = game.stage;
 
   const imposterAt = (index: number) => 600 + index * 350;
@@ -58,6 +60,10 @@ export function Game({ room, game, playerId, intro, staged, onVote, onEndVote, o
   useEffect(() => {
     if (stage === 'vote' || stage === 'guess') play('flip');
   }, [stage]);
+
+  useEffect(() => {
+    if (knownWord) rememberWord(knownWord);
+  }, [knownWord]);
 
   useEffect(() => {
     if (!outcome || !staged) return;

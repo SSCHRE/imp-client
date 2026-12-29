@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { loadRecentWords } from './recentWords';
 import { clearSession, loadSession, saveSession } from './session';
 import type { ChatMessage, ClientMessage, RoomSettings, RoomView, ServerMessage } from './types';
 
@@ -114,7 +115,7 @@ export function useRoom(onError: (code: string) => void) {
 
   const create = useCallback((name: string, settings: RoomSettings) => {
     setPending(true);
-    rawSend({ type: 'create', name, settings });
+    rawSend({ type: 'create', name, settings, recent: loadRecentWords() });
   }, []);
 
   const join = useCallback((code: string, name: string) => {

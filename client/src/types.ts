@@ -102,7 +102,7 @@ export type ServerMessage =
   | { type: 'error'; code: string };
 
 export type ClientMessage =
-  | { type: 'create'; name: string; settings: RoomSettings }
+  | { type: 'create'; name: string; settings: RoomSettings; recent?: string[] }
   | { type: 'join'; code: string; name: string }
   | { type: 'rejoin'; code: string; token: string }
   | { type: 'settings'; settings: RoomSettings }

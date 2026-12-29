@@ -26,7 +26,7 @@ npm start
 
 `npm start` serves the built client and the WebSocket endpoint on http://localhost:3001 (set `PORT` to change it).
 
-Other scripts: `npm run typecheck` and `npm run smoke` (builds, then starts throwaway servers on ports 3101 to 3103 and runs every suite in `smoke/`).
+Other scripts: `npm run typecheck` and `npm run smoke` (builds, then starts throwaway servers on ports 3101 to 3104 and runs every suite in `smoke/`).
 
 ## Run on an Ubuntu server
 
@@ -114,3 +114,5 @@ Sound effects are tiny WebAudio beeps generated in the browser, there are no aud
 Players who join during a round spectate and chat until the next round. If a player disconnects their turn is skipped; after 30 seconds offline (by default) they are removed. The room creator stays host while disconnected (refresh, locked phone) and nobody else can start or continue a game. Only when the creator presses Leave, or stays away for 5 minutes (by default), does host move to another player, with a message in the chat. If a round drops below 3 players or loses all its imposters or crewmates, it is cancelled without points.
 
 Words live in `shared/src/data.ts` as `english|dutch` lines per category. A line without a Dutch part uses the English word in both languages (names and loanwords). Rebuild the shared package (`npm run build -w shared`) after editing it.
+
+A word only comes back once every word in the selected categories has had its turn, and then the longest ago ones first. The browser also remembers the last words it saw, so a new room or a server update doesn't start repeating them.

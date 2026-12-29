@@ -105,6 +105,7 @@ wss.on('connection', (socket: WebSocket) => {
         const settings = cleanSettings(msg.settings);
         if (!settings) return fail('bad_request');
         const room = store.create(settings);
+        room.skipWords(msg.recent);
         const { id, token } = room.addPlayer(name, send);
         enter(room, id, token);
         return;

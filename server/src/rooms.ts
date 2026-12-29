@@ -1,5 +1,5 @@
 import { randomBytes, randomInt } from 'node:crypto';
-import { CATEGORY_IDS, imposterCount, pickWord, shuffle, type Pick } from '@imposter/shared';
+import { CATEGORY_IDS, imposterCount, markUsed, pickWord, shuffle, type Pick } from '@imposter/shared';
 import { config } from './config.js';
 import { Game } from './game.js';
 import { cleanMessage } from './text.js';
@@ -10,6 +10,7 @@ const MAX_NAME = 20;
 const COLOR_COUNT = 10;
 const MIN_PLAYERS = 3;
 const MAX_CHAT = 100;
+const MAX_RECENT = 500;
 
 export type Send = (message: ServerMessage) => void;
 
@@ -83,6 +84,13 @@ export class Room {
   say(playerId: string, raw: unknown) {
     const text = cleanMessage(raw);
     if (text) this.post('chat', playerId, text);
+  }
+
+  skipWords(recent: unknown) {
+    if (!Array.isArray(recent)) return;
+    for (const word of recent.slice(-MAX_RECENT)) {
+      if (typeof word === 'string') markUsed(this.usedWords, word.slice(0, 60));
+    }
   }
 
   startRound(): ErrorCode | null {

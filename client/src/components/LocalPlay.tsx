@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { findCategory } from '../categories';
 import { useI18n, type Key } from '../i18n';
 import { newRound, type LocalRound, type LocalSetup } from '../local';
+import { loadRecentWords, rememberWord } from '../recentWords';
 import { play } from '../sound';
 import { delay } from '../motion';
 import { useSecondsLeft } from '../useCountdown';
@@ -25,13 +26,17 @@ function clock(seconds: number) {
 export function LocalPlay({ setup, onSetup, onHome }: Props) {
   const { t } = useI18n();
   const { names, settings } = setup;
-  const used = useRef(new Set<string>());
+  const used = useRef(new Set(loadRecentWords()));
   const [roundNo, setRoundNo] = useState(1);
   const [round, setRound] = useState<LocalRound | null>(() => newRound(names.length, settings, used.current));
   const [step, setStep] = useState<Step>({ kind: 'deal', index: 0, shown: false });
 
   useEffect(() => {
     if (!round) onSetup();
+  }, [round]);
+
+  useEffect(() => {
+    if (round) rememberWord(round.word.en, round.word.nl);
   }, [round]);
 
   useEffect(() => {

@@ -66,9 +66,9 @@ export class Client {
   }
 }
 
-export async function makeRoom(count, roomSettings = settings) {
+export async function makeRoom(count, roomSettings = settings, recent = []) {
   const players = [await Client.open()];
-  players[0].send({ type: 'create', name: 'P0', settings: roomSettings });
+  players[0].send({ type: 'create', name: 'P0', settings: roomSettings, recent });
   await until(() => players[0].room, 'create');
   for (let i = 1; i < count; i++) {
     const p = await Client.open();
