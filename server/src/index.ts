@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,9 @@ import type { ClientMessage, ErrorCode, ServerMessage } from './types.js';
 const port = Number(process.env.PORT ?? 3001);
 const here = dirname(fileURLToPath(import.meta.url));
 const clientDir = join(here, '..', '..', 'client', 'dist');
+
+const indexFile = join(clientDir, 'index.html');
+const build = existsSync(indexFile) ? createHash('sha256').update(readFileSync(indexFile)).digest('hex').slice(0, 12) : 'dev';
 
 const mimeTypes: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -40,7 +44,7 @@ const server = createServer((req, res) => {
     res.writeHead(403).end();
     return;
   }
-  if (!existsSync(file) || !statSync(file).isFile()) file = join(clientDir, 'index.html');
+  if (!existsSync(file) || !statSync(file).isFile()) file = indexFile;
   const type = mimeTypes[extname(file)] ?? 'application/octet-stream';
   const cache = file.includes(`${join('assets')}`) ? 'public, max-age=31536000, immutable' : 'no-cache';
   res.writeHead(200, { 'content-type': type, 'cache-control': cache });
@@ -60,6 +64,7 @@ wss.on('connection', (socket: WebSocket) => {
   const send = (message: ServerMessage) => {
     if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
   };
+  send({ type: 'hello', build });
   const fail = (code: ErrorCode) => send({ type: 'error', code });
   const dropRoom = (room: Room) => () => store.drop(room.code);
 

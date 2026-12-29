@@ -13,7 +13,7 @@ export function SoundButton() {
       title={muted ? t('soundOn') : t('soundOff')}
       onClick={() => setMuted(!muted)}
     >
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg key={muted ? 'off' : 'on'} viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
         {muted ? (
           <path d="m16 9 5 6m0-6-5 6" />

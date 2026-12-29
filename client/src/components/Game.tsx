@@ -226,7 +226,7 @@ export function Game({ room, game, playerId, intro, staged, onVote, onEndVote, o
         <div className="footer-actions stage-in" style={delay(restAt)}>
           {isHost ? (
             <>
-              <button type="button" className="btn primary large" onClick={onNext}>
+              <button type="button" className="btn primary large shine" onClick={onNext}>
                 {t('nextRound')}
                 <small>{t('samePlayers')}</small>
               </button>

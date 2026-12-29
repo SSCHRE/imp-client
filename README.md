@@ -71,6 +71,7 @@ Fractions work too (`HINT_SECONDS=0.5`). The smoke tests use short values to exe
 - Languages: English and Dutch, picked from the browser and switchable in the banner.
 - Players reconnect to their room using a token stored in localStorage.
 - Join and leave events show up in the room chat, there are no popups.
+- After an update, open pages reload by themselves as soon as they reconnect to the new server. A pass-the-phone game is left alone until it is closed.
 - Rooms have a phase (`lobby`, `playing`, `reveal`) and a round counter; the same room is reused for every round.
 
 ## Chat

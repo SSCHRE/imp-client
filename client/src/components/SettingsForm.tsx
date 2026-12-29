@@ -1,6 +1,7 @@
 import { categories } from '../categories';
 import { useI18n, type Key } from '../i18n';
 import type { RoomSettings } from '../types';
+import { Segmented } from './Segmented';
 
 interface Props {
   settings: RoomSettings;
@@ -24,54 +25,36 @@ export function SettingsForm({ settings, onChange, showPrivacy = true }: Props) 
       {showPrivacy && (
         <div className="field">
           <span className="label">{t('privacy')}</span>
-          <div className="segmented">
-            {(['private', 'public'] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={settings.privacy === value ? 'active' : ''}
-                aria-pressed={settings.privacy === value}
-                onClick={() => set({ privacy: value })}
-              >
-                {t(value)}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label={t('privacy')}
+            options={(['private', 'public'] as const).map((value) => ({ value, label: t(value) }))}
+            value={settings.privacy}
+            onChange={(privacy) => set({ privacy })}
+          />
         </div>
       )}
 
       <div className="field">
         <span className="label">{t('imposterCount')}</span>
-        <div className="segmented">
-          {[0, 1, 2, 3].map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={settings.imposters === value ? 'active' : ''}
-              aria-pressed={settings.imposters === value}
-              onClick={() => set({ imposters: value })}
-            >
-              {value === 0 ? t('auto') : value}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label={t('imposterCount')}
+          options={[0, 1, 2, 3].map((value) => ({ value, label: value === 0 ? t('auto') : value }))}
+          value={settings.imposters}
+          onChange={(imposters) => set({ imposters })}
+        />
       </div>
 
       <div className="field">
         <span className="label">{t('wordLanguage')}</span>
-        <div className="segmented">
-          {(['en', 'nl'] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={settings.lang === value ? 'active' : ''}
-              aria-pressed={settings.lang === value}
-              onClick={() => set({ lang: value })}
-            >
-              {value === 'en' ? t('english') : t('dutch')}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label={t('wordLanguage')}
+          options={[
+            { value: 'en', label: t('english') },
+            { value: 'nl', label: t('dutch') },
+          ] as const}
+          value={settings.lang}
+          onChange={(lang) => set({ lang })}
+        />
       </div>
 
       <div className="field row">
@@ -110,7 +93,7 @@ export function SettingsForm({ settings, onChange, showPrivacy = true }: Props) 
                 onClick={() => toggleCategory(category.id)}
                 aria-pressed={active}
               >
-                <span>{category.emoji}</span> {t(`cat.${category.id}` as Key)}
+                <span className="emoji">{category.emoji}</span> {t(`cat.${category.id}` as Key)}
               </button>
             );
           })}

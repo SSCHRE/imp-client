@@ -11,6 +11,7 @@ import {
 import { play } from '../sound';
 import { Avatar } from './Avatar';
 import { Banner } from './Banner';
+import { Segmented } from './Segmented';
 import { SettingsForm } from './SettingsForm';
 
 interface Props {
@@ -90,24 +91,17 @@ export function LocalSetup({ initial, onStart, onBack }: Props) {
             <SettingsForm settings={settings} onChange={setSettings} showPrivacy={false} />
             <div className="field">
               <span className="label">{t('discussTime')}</span>
-              <div className="segmented">
-                {DISCUSSION_MINUTES.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={minutes === value ? 'active' : ''}
-                    aria-pressed={minutes === value}
-                    onClick={() => setMinutes(value)}
-                  >
-                    {t('minutes', { n: value })}
-                  </button>
-                ))}
-              </div>
+              <Segmented
+                label={t('discussTime')}
+                options={DISCUSSION_MINUTES.map((value) => ({ value, label: t('minutes', { n: value }) }))}
+                value={minutes}
+                onChange={setMinutes}
+              />
             </div>
           </section>
 
           <div className="footer-actions">
-            <button type="submit" className="btn primary large" disabled={!valid}>
+            <button type="submit" className={valid ? 'btn primary large shine' : 'btn primary large'} disabled={!valid}>
               {t('startRound')}
             </button>
             <button type="button" className="btn secondary large" onClick={onBack}>

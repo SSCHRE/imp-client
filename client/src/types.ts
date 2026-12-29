@@ -94,6 +94,7 @@ export interface RoomView {
 }
 
 export type ServerMessage =
+  | { type: 'hello'; build: string }
   | { type: 'joined'; token: string; playerId: string; room: RoomView; chat: ChatMessage[] }
   | { type: 'state'; room: RoomView }
   | { type: 'chat'; message: ChatMessage }

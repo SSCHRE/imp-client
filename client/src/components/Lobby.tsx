@@ -52,7 +52,7 @@ export function Lobby({ room, playerId, onSettings, onStart, onLeave }: Props) {
         </div>
         <div className="share">
           <input className="input" readOnly value={link} onFocus={(e) => e.target.select()} aria-label={t('shareLink')} />
-          <button type="button" className="btn primary" onClick={copy}>
+          <button type="button" className={copied ? 'btn primary copied' : 'btn primary'} onClick={copy}>
             {copied ? t('copied') : t('copy')}
           </button>
         </div>
@@ -103,7 +103,7 @@ export function Lobby({ room, playerId, onSettings, onStart, onLeave }: Props) {
       <div className="footer-actions">
         {isHost ? (
           <>
-            <button type="button" className="btn primary large" onClick={onStart} disabled={!canStart}>
+            <button type="button" className={canStart ? 'btn primary large shine' : 'btn primary large'} onClick={onStart} disabled={!canStart}>
               {t('startGame')}
             </button>
             {!canStart && <p className="muted center">{t('needPlayers')}</p>}

@@ -146,7 +146,7 @@ export function LocalPlay({ setup, onSetup, onHome }: Props) {
                 </div>
               </section>
               <div className="footer-actions stage-in" style={delay(1400 + (round.imposters.length - 1) * 350)}>
-                <button type="button" className="btn primary large" onClick={nextRound}>
+                <button type="button" className="btn primary large shine" onClick={nextRound}>
                   {t('nextRound')}
                   <small>{t('samePlayers')}</small>
                 </button>

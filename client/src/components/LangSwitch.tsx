@@ -1,21 +1,12 @@
 import { useI18n, type Lang } from '../i18n';
+import { Segmented } from './Segmented';
 
-const options: Lang[] = ['en', 'nl'];
+const options: { value: Lang; label: string }[] = [
+  { value: 'en', label: 'EN' },
+  { value: 'nl', label: 'NL' },
+];
 
 export function LangSwitch() {
   const { lang, setLang, t } = useI18n();
-  return (
-    <div className="lang" role="group" aria-label={t('language')}>
-      {options.map((option) => (
-        <button
-          key={option}
-          type="button"
-          className={option === lang ? 'active' : ''}
-          onClick={() => setLang(option)}
-        >
-          {option.toUpperCase()}
-        </button>
-      ))}
-    </div>
-  );
+  return <Segmented className="lang" label={t('language')} options={options} value={lang} onChange={setLang} />;
 }

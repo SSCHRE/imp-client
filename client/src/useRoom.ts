@@ -23,6 +23,9 @@ export function useRoom(onError: (code: string) => void) {
   const [pending, setPending] = useState(false);
   const [restoring, setRestoring] = useState(() => loadSession() !== null);
 
+  const [outdated, setOutdated] = useState(false);
+  const buildRef = useRef<string | null>(null);
+
   const socketRef = useRef<WebSocket | null>(null);
   const queueRef = useRef<ClientMessage[]>([]);
   const errorRef = useRef(onError);
@@ -59,6 +62,10 @@ export function useRoom(onError: (code: string) => void) {
       socket.onmessage = (event) => {
         const msg = JSON.parse(event.data) as ServerMessage;
         switch (msg.type) {
+          case 'hello':
+            if (buildRef.current !== null && buildRef.current !== msg.build) setOutdated(true);
+            buildRef.current = msg.build;
+            break;
           case 'joined':
             saveSession({ code: msg.room.code, token: msg.token });
             setPlayerId(msg.playerId);
@@ -144,6 +151,7 @@ export function useRoom(onError: (code: string) => void) {
     chat,
     pending,
     restoring,
+    outdated,
     create,
     join,
     updateSettings,

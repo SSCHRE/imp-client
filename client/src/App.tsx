@@ -31,6 +31,7 @@ export function App() {
     chat,
     pending,
     restoring,
+    outdated,
     create,
     join,
     updateSettings,
@@ -66,6 +67,10 @@ export function App() {
       history.replaceState(null, '', `/online/${room.code}`);
     }
   }, [room?.code]);
+
+  useEffect(() => {
+    if (outdated && !local) location.replace('/');
+  }, [outdated, local]);
 
   const goHome = () => {
     history.pushState(null, '', '/');
