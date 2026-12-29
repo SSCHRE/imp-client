@@ -2,6 +2,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { CATEGORY_IDS, imposterCount, pickWord, shuffle, type Pick } from '@imposter/shared';
 import { config } from './config.js';
 import { Game } from './game.js';
+import { cleanMessage } from './text.js';
 import type { ChatEvent, ChatMessage, ErrorCode, Outcome, Player, RoomPhase, RoomSettings, RoomView, ServerMessage } from './types.js';
 
 const MAX_PLAYERS = 12;
@@ -9,7 +10,6 @@ const MAX_NAME = 20;
 const COLOR_COUNT = 10;
 const MIN_PLAYERS = 3;
 const MAX_CHAT = 100;
-const MAX_CHAT_TEXT = 200;
 
 export type Send = (message: ServerMessage) => void;
 
@@ -73,12 +73,16 @@ export class Room {
     this.addChat({ kind: 'system', event, ...extra });
   }
 
-  say(playerId: string, raw: unknown) {
+  post(kind: 'chat' | 'hint', playerId: string, text: string) {
     const member = this.members.get(playerId);
-    if (!member || typeof raw !== 'string') return;
-    const text = raw.replace(/\s+/g, ' ').trim().slice(0, MAX_CHAT_TEXT);
-    if (!text) return;
-    this.addChat({ kind: 'chat', playerId, name: member.player.name, text });
+    if (!member) return;
+    const { name, color } = member.player;
+    this.addChat({ kind, playerId, name, color, text });
+  }
+
+  say(playerId: string, raw: unknown) {
+    const text = cleanMessage(raw);
+    if (text) this.post('chat', playerId, text);
   }
 
   startRound(): ErrorCode | null {

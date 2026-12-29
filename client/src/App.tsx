@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Home } from './components/Home';
 import { JoinByLink } from './components/JoinByLink';
-import { Game } from './components/Game';
-import { Lobby } from './components/Lobby';
 import { LocalPlay } from './components/LocalPlay';
 import { LocalSetup } from './components/LocalSetup';
+import { Room } from './components/Room';
 import { useI18n, type Key } from './i18n';
 import { loadSetup, saveSetup, type LocalSetup as Setup } from './local';
 import { useRoom } from './useRoom';
@@ -98,32 +97,21 @@ export function App() {
     ) : (
       <LocalSetup initial={setup} onStart={startLocal} onBack={goHome} />
     );
-  } else if (room?.game && room.phase !== 'lobby') {
-    screen = (
-      <Game
-        room={room}
-        game={room.game}
-        playerId={playerId}
-        chat={chat}
-        onHint={sendHint}
-        onVote={vote}
-        onEndVote={endVote}
-        onGuess={guess}
-        onChat={sendChat}
-        onNext={next}
-        onLobby={toLobby}
-        onLeave={handleLeave}
-      />
-    );
   } else if (room) {
     screen = (
-      <Lobby
+      <Room
         room={room}
         playerId={playerId}
         chat={chat}
         onChat={sendChat}
+        onHint={sendHint}
+        onGuess={guess}
+        onVote={vote}
+        onEndVote={endVote}
         onSettings={updateSettings}
         onStart={start}
+        onNext={next}
+        onLobby={toLobby}
         onLeave={handleLeave}
       />
     );

@@ -73,6 +73,15 @@ Fractions work too (`HINT_SECONDS=0.5`). The smoke tests use short values to exe
 - Join and leave events show up in the room chat, there are no popups.
 - Rooms have a phase (`lobby`, `playing`, `reveal`) and a round counter; the same room is reused for every round.
 
+## Chat
+
+There is one chat per room and its message box is the only place to type during a game. It sits next to the game on wide screens and is docked to the bottom on phones.
+
+- On your turn the box switches to hint mode and the message you send is your hint. A caught imposter gets the same kind of mode for the guess. In every other case you are just chatting.
+- Enter sends and Shift+Enter starts a new line. Enter is ignored for a moment right after the box changes mode, so a half typed message does not go out as your hint.
+- A hint that arrives after the turn has passed is posted as a normal message. A late guess is dropped.
+- The server does not filter messages, so a hint or chat message that spells out the secret word is shown to everyone, imposters included.
+
 ## Pass the phone
 
 The home screen toggle switches to a local game on one device (`/pass`). Nothing is sent to the server.
@@ -86,17 +95,17 @@ Imposter counts follow the same rules as online games.
 
 ## Sound and motion
 
-Sound effects are tiny WebAudio beeps generated in the browser, there are no audio files. The speaker button in the header mutes them and the choice is kept in localStorage. Animations are skipped when the system asks for reduced motion.
+Sound effects are tiny WebAudio beeps generated in the browser, there are no audio files. The speaker button in the header mutes them and the choice is kept in localStorage. Animations are CSS plus a small canvas for confetti, and are skipped when the system asks for reduced motion. Round start and reveal effects only play when you see them happen, not after reloading the page.
 
 ## How a game works
 
 1. The host picks settings (categories, imposters, hints, word language) and presses Start. At least 3 connected players are needed.
 2. The server picks a secret word from the selected categories in the room's word language (the host's setting) and randomly picks the imposters. Auto uses 1 imposter below 6 players, 2 for 6 to 9 and 3 from 10 (rooms hold up to 12 players). A chosen number is capped so imposters are always fewer than half of the players.
 3. Crewmates see the word. Imposters never receive it; with hints on they see the category.
-4. Hint phase: players take turns in random order and type a one-word hint. Each turn lasts 30 seconds by default and is skipped when time runs out or the player is offline.
+4. Hint phase: players take turns in random order and give a hint in the chat. A hint can be a word or a few sentences, up to 200 characters. Each turn lasts 30 seconds by default and is skipped when time runs out or the player is offline.
 5. Vote phase: everyone votes for who they think an imposter is (60 seconds, or until all have voted). The host can end voting early.
 6. Result: the N most voted players, where N is the number of imposters, are the suspects. The crew wins only if the suspects are exactly the imposters with no tie at the cutoff. Otherwise the imposters win.
-7. If the crew caught the imposters, each imposter gets one guess (25 seconds) at the secret word. A correct guess turns the round into an imposter win.
+7. If the crew caught the imposters, each imposter gets one guess (25 seconds) at the secret word, at most 40 characters on one line. A correct guess turns the round into an imposter win.
 8. Scores: every crewmate gets 1 point when the crew wins, every imposter gets 2 points when the imposters win. Scores stay for the whole room.
 9. After the reveal only the host sees Next round (same players, new word, reshuffled imposters) and Back to lobby (to change settings).
 

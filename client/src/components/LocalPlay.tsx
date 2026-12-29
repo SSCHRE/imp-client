@@ -3,9 +3,12 @@ import { findCategory } from '../categories';
 import { useI18n, type Key } from '../i18n';
 import { newRound, type LocalRound, type LocalSetup } from '../local';
 import { play } from '../sound';
+import { delay } from '../motion';
 import { useSecondsLeft } from '../useCountdown';
 import { Avatar } from './Avatar';
 import { Banner } from './Banner';
+import { RoleCard } from './RoleCard';
+import { TimerBar } from './Timer';
 
 interface Props {
   setup: LocalSetup;
@@ -73,25 +76,13 @@ export function LocalPlay({ setup, onSetup, onHome }: Props) {
     }
     return (
       <>
-        {isImposter ? (
-          <section className="card role imposter" key={`card-${index}`}>
-            <span className="role-label">{t('youAreImposter')}</span>
-            {settings.hints ? (
-              <>
-                <strong className="role-word">{category(round.category)}</strong>
-                <p className="role-help">{t('categoryHint', { name: t(`cat.${round.category}` as Key) })}</p>
-              </>
-            ) : (
-              <p className="role-help">{t('noHint')}</p>
-            )}
-          </section>
-        ) : (
-          <section className="card role crew" key={`card-${index}`}>
-            <span className="role-label">{t('yourWord')}</span>
-            <strong className="role-word">{word}</strong>
-            <p className="role-help">{t('crewHelp')}</p>
-          </section>
-        )}
+        <RoleCard
+          key={index}
+          imposter={isImposter}
+          word={word}
+          category={isImposter && !settings.hints ? null : round.category}
+          flip
+        />
         <button
           type="button"
           className="btn primary large"
@@ -118,12 +109,16 @@ export function LocalPlay({ setup, onSetup, onHome }: Props) {
           <span className="pill">{t('round', { n: roundNo })}</span>
           <span className="muted">{t('imposterOf', { n: round.imposters.length, total: names.length })}</span>
         </div>
-        <div className="screen" key={`${roundNo}-${step.kind}`}>
+        <div
+          className={step.kind === 'reveal' ? 'screen reveal staged' : 'screen'}
+          key={`${roundNo}-${step.kind}-${step.kind === 'deal' ? `${step.index}-${step.shown}` : ''}`}
+        >
           {step.kind === 'deal' && dealScreen(step.index, step.shown)}
           {step.kind === 'discuss' && (
             <Discussion
               starter={names[round.starter]}
               endsAt={step.endsAt}
+              duration={setup.minutes * 60_000}
               onReveal={() => {
                 play('reveal');
                 setStep({ kind: 'reveal' });
@@ -132,23 +127,25 @@ export function LocalPlay({ setup, onSetup, onHome }: Props) {
           )}
           {step.kind === 'reveal' && (
             <>
-              <section className="card result imposters">
-                <h2 className="center">{t('theImposters')}</h2>
+              <section className="card result">
+                <h2 className="center stage-in" style={delay(0)}>
+                  {round.imposters.length === 1 ? t('imposterWas') : t('impostersWere')}
+                </h2>
                 <ul className="players reveal-list">
-                  {round.imposters.map((index) => (
-                    <li key={index}>
+                  {round.imposters.map((index, i) => (
+                    <li key={index} className="stage-in pop-in" style={delay(600 + i * 350)}>
                       <Avatar name={names[index]} color={index} />
                       <span className="player-name">{names[index]}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="reveal-word">
+                <div className="reveal-word stage-in" style={delay(1050 + (round.imposters.length - 1) * 350)}>
                   <span className="muted">{t('theWord')}</span>
                   <strong>{word}</strong>
                   <span className="muted">{category(round.category)}</span>
                 </div>
               </section>
-              <div className="footer-actions">
+              <div className="footer-actions stage-in" style={delay(1400 + (round.imposters.length - 1) * 350)}>
                 <button type="button" className="btn primary large" onClick={nextRound}>
                   {t('nextRound')}
                   <small>{t('samePlayers')}</small>
@@ -168,7 +165,14 @@ export function LocalPlay({ setup, onSetup, onHome }: Props) {
   );
 }
 
-function Discussion({ starter, endsAt, onReveal }: { starter: string; endsAt: number; onReveal: () => void }) {
+interface DiscussionProps {
+  starter: string;
+  endsAt: number;
+  duration: number;
+  onReveal: () => void;
+}
+
+function Discussion({ starter, endsAt, duration, onReveal }: DiscussionProps) {
   const { t } = useI18n();
   const seconds = useSecondsLeft(endsAt) ?? 0;
 
@@ -182,9 +186,10 @@ function Discussion({ starter, endsAt, onReveal }: { starter: string; endsAt: nu
         <h2>{t('discussTitle')}</h2>
         <p className="turn-banner">{t('startsBy', { name: starter })}</p>
         <p className="muted">{t('discussHelp')}</p>
-        <div className={seconds === 0 ? 'big-timer urgent' : seconds <= 10 ? 'big-timer warn' : 'big-timer'} role="timer">
+        <div className={seconds === 0 ? 'big-timer urgent' : seconds <= 10 ? (seconds <= 5 ? 'big-timer warn pulse' : 'big-timer warn') : 'big-timer'} role="timer">
           {seconds === 0 ? t('timeUp') : clock(seconds)}
         </div>
+        <TimerBar endsAt={endsAt} duration={duration} />
       </section>
       <button type="button" className="btn primary large" onClick={onReveal}>
         {t('revealImposters')}

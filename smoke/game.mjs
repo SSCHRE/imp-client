@@ -63,19 +63,36 @@ async function playRound({ label, voteFor, guess }) {
 
   const seats = a.room.game.seats.map((s) => s.id);
   const wrong = all.find((x) => x.id !== seats[0]);
-  wrong.send({ type: 'hint', text: 'early' });
+  wrong.send({ type: 'hint', text: `early ${round}` });
   await wait(100);
-  check(`${label}: hint out of turn rejected`, wrong.errors().includes('not_allowed'));
+  const early = a.log.find((m) => m.type === 'chat' && m.message.text === `early ${round}`);
+  check(`${label}: hint out of turn becomes chat`, early?.message.kind === 'chat' && a.room.game.hints.length === 0);
+  check(`${label}: chat carries the player colour`, early?.message.color === a.room.players.find((p) => p.id === wrong.id).color);
+
+  const sent = ['  a long hint,   with several words!  ', 'first line\r\nsecond line\n\n\n\nthird line', 'x'.repeat(250)];
+  const stored = ['a long hint, with several words!', 'first line\nsecond line\n\nthird line', 'x'.repeat(200), 'clue3'];
+  const opener = all.find((x) => x.id === seats[0]);
+  opener.send({ type: 'hint', text: '  \n \n ' });
+  await wait(100);
+  check(`${label}: blank hint ignored`, a.room.game.hints.length === 0 && a.room.game.turnId === seats[0]);
 
   for (let i = 0; i < all.length; i++) {
     const turn = a.room.game.turnId;
     check(`${label}: turn ${i + 1} follows order`, turn === seats[i]);
-    all.find((x) => x.id === turn).send({ type: 'hint', text: `clue${i}` });
+    all.find((x) => x.id === turn).send({ type: 'hint', text: sent[i] ?? `clue${i}` });
     await until(() => a.room.game.hints.length === i + 1, 'hint');
   }
   await until(() => a.room.game.stage === 'vote', 'vote stage');
   check(`${label}: vote stage`, a.room.game.stage === 'vote');
-  check(`${label}: hints recorded`, a.room.game.hints.every((h, i) => h.text === `clue${i}`));
+  check(`${label}: hints keep spaces, newlines and the 200 limit`, a.room.game.hints.every((h, i) => h.text === stored[i]));
+  const hintMessages = b.log.filter((m) => m.type === 'chat' && m.message.kind === 'hint').slice(-4);
+  check(`${label}: hints show up in the chat`, hintMessages.every((m, i) => m.message.text === stored[i] && m.message.playerId === seats[i]));
+
+  const slow = all.find((x) => x.id === seats[0]);
+  slow.send({ type: 'hint', text: `late ${round}` });
+  await wait(100);
+  const late = a.log.find((m) => m.type === 'chat' && m.message.text === `late ${round}`);
+  check(`${label}: late hint becomes chat`, late?.message.kind === 'chat' && !slow.errors().includes('not_playing'));
 
   const target = voteFor(imps[0], crew);
   for (const x of all) {
@@ -85,6 +102,7 @@ async function playRound({ label, voteFor, guess }) {
   await wait(250);
   if (a.room.game.stage === 'guess') {
     check(`${label}: guess stage`, true);
+    check(`${label}: imposter has not guessed yet`, imps[0].room.game.guessed === false);
     imps[0].send({ type: 'guess', text: guess(word) });
   }
   await until(() => a.room.phase === 'reveal', 'reveal');
@@ -113,6 +131,12 @@ check('round2: same room', a.room.code === code && a.room.round === 2);
 
 const r3 = await playRound({ label: 'round3 correct guess', voteFor: (imp) => imp, guess: (w) => w.toUpperCase() });
 check('round3: correct guess flips outcome', r3.rev.outcome === 'imposters' && r3.rev.guesses[0]?.correct === true);
+
+const errorsBefore = r3.imps[0].errors().length;
+const chatBefore = a.log.filter((m) => m.type === 'chat').length;
+r3.imps[0].send({ type: 'guess', text: 'too late' });
+await wait(100);
+check('late guess is dropped', r3.imps[0].errors().length === errorsBefore && a.log.filter((m) => m.type === 'chat').length === chatBefore);
 
 a.send({ type: 'lobby' });
 await until(() => all.every((x) => x.room.phase === 'lobby'), 'back to lobby');

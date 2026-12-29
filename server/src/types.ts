@@ -56,6 +56,8 @@ export interface GameView {
   hints: HintEntry[];
   turnId: string | null;
   timeLeft: number | null;
+  duration: number | null;
+  guessed: boolean;
   voted: string[];
   myVote: string | null;
   reveal: Reveal | null;
@@ -67,13 +69,14 @@ export interface Secret {
   category: string | null;
 }
 
-export type ChatEvent = 'joined' | 'left' | 'host' | 'round' | 'hint' | 'skipped' | 'voting' | 'guessing' | 'reveal';
+export type ChatEvent = 'joined' | 'left' | 'host' | 'round' | 'skipped' | 'voting' | 'guessing' | 'reveal';
 
 export interface ChatMessage {
   id: number;
-  kind: 'chat' | 'system';
+  kind: 'chat' | 'hint' | 'system';
   playerId?: string;
   name?: string;
+  color?: number;
   text?: string;
   event?: ChatEvent;
   outcome?: Outcome;

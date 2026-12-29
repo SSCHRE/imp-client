@@ -1,9 +1,9 @@
 import type { Room } from './rooms.js';
 import { normalizeGuess, type Word } from '@imposter/shared';
 import { config } from './config.js';
+import { cleanMessage } from './text.js';
 import type { GameView, Guess, HintEntry, Outcome, Reveal, Seat, Secret, Stage } from './types.js';
 
-const MAX_HINT = 24;
 const MAX_GUESS = 40;
 
 export class Game {
@@ -20,6 +20,7 @@ export class Game {
   outcome: Outcome | null = null;
   turnId: string | null = null;
   deadline = 0;
+  duration = 0;
   timer: NodeJS.Timeout | null = null;
 
   constructor(
@@ -53,6 +54,7 @@ export class Game {
 
   private arm(ms: number, fn: () => void) {
     this.stop();
+    this.duration = ms;
     this.deadline = Date.now() + ms;
     this.timer = setTimeout(fn, ms);
   }
@@ -94,11 +96,11 @@ export class Game {
 
   hint(playerId: string, raw: string) {
     if (this.stage !== 'hints' || this.turnId !== playerId) return false;
-    const text = raw.trim().split(/\s+/)[0]?.slice(0, MAX_HINT);
+    const text = cleanMessage(raw);
     if (!text) return false;
     this.hints.push({ playerId, text });
     this.turnId = null;
-    this.room.system('hint', { name: this.nameOf(playerId), text });
+    this.room.post('hint', playerId, text);
     this.settle();
     return true;
   }
@@ -156,7 +158,7 @@ export class Game {
   guess(playerId: string, raw: string) {
     if (this.stage !== 'guess' || !this.imposters.has(playerId) || !this.active(playerId)) return false;
     if (this.guesses.some((g) => g.playerId === playerId)) return false;
-    const text = raw.trim().slice(0, MAX_GUESS);
+    const text = raw.replace(/\s+/g, ' ').trim().slice(0, MAX_GUESS).trim();
     if (!text) return false;
     const correct = normalizeGuess(text) === normalizeGuess(this.word[this.room.settings.lang]);
     this.guesses.push({ playerId, text, correct });
@@ -226,6 +228,8 @@ export class Game {
       hints: this.hints,
       turnId: this.turnId,
       timeLeft: this.timer ? Math.max(0, this.deadline - Date.now()) : null,
+      duration: this.timer ? this.duration : null,
+      guessed: this.guesses.some((g) => g.playerId === forId),
       voted: this.stage === 'vote' ? [...this.votes.keys()] : [],
       myVote: this.votes.get(forId) ?? null,
       reveal,

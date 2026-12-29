@@ -159,20 +159,25 @@ wss.on('connection', (socket: WebSocket) => {
         room.backToLobby();
         return;
       }
-      case 'hint':
-      case 'vote':
-      case 'guess': {
+      case 'hint': {
+        if (!session) return fail('bad_request');
+        const { room, playerId } = session;
+        const game = room.phase === 'playing' ? room.game : null;
+        if (!game?.hint(playerId, String(msg.text ?? ''))) room.say(playerId, msg.text);
+        return;
+      }
+      case 'vote': {
         if (!session) return fail('bad_request');
         const { room, playerId } = session;
         const game = room.phase === 'playing' ? room.game : null;
         if (!game) return fail('not_playing');
-        const ok =
-          msg.type === 'hint'
-            ? game.hint(playerId, String(msg.text ?? ''))
-            : msg.type === 'vote'
-              ? game.vote(playerId, String(msg.target ?? ''))
-              : game.guess(playerId, String(msg.text ?? ''));
-        if (!ok) fail('not_allowed');
+        if (!game.vote(playerId, String(msg.target ?? ''))) fail('not_allowed');
+        return;
+      }
+      case 'guess': {
+        if (!session) return fail('bad_request');
+        const { room, playerId } = session;
+        if (room.phase === 'playing') room.game?.guess(playerId, String(msg.text ?? ''));
         return;
       }
       case 'endVote': {
