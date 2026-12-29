@@ -1182,6 +1182,17 @@ button:focus-visible,
   margin: 0 -8px;
 }
 
+.vote-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.vote-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .vote-list li.selected {
   background: var(--bg);
   animation: nudge 0.3s ease-out;

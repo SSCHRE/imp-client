@@ -105,27 +105,35 @@ export function Game({ room, game, playerId, intro, staged, onVote, onEndVote, o
       <TimerBar endsAt={game.endsAt} duration={game.duration} />
       <p className="muted">{t('voteHelp')}</p>
       <ul className="players vote-list">
-        {seatCandidates.map((seat) => (
-          <li key={seat.id} className={game.myVote === seat.id ? 'selected' : ''}>
-            <Avatar name={seat.name} color={seat.color} />
-            <span className="player-name">{seat.name}</span>
-            {game.voted.includes(seat.id) && (
-              <span className={hasVoted(seat.id) ? 'badge pop' : 'badge'}>{t('votedBtn')}</span>
-            )}
-            <span className="spacer" />
-            {inRound && seat.id !== playerId && (
-              <button
-                type="button"
-                className={game.myVote === seat.id ? 'btn primary small' : 'btn secondary small'}
-                aria-pressed={game.myVote === seat.id}
-                aria-label={t('voteFor', { name: seat.name })}
-                onClick={() => onVote(seat.id)}
-              >
-                {game.myVote === seat.id ? t('votedBtn') : t('voteBtn')}
-              </button>
-            )}
-          </li>
-        ))}
+        {seatCandidates.map((seat) => {
+          const hint = game.hints.find((h) => h.playerId === seat.id);
+          return (
+            <li key={seat.id} className={game.myVote === seat.id ? 'selected' : ''}>
+              <Avatar name={seat.name} color={seat.color} />
+              <div className="vote-body">
+                <div className="vote-head">
+                  <span className="player-name">{seat.name}</span>
+                  {seat.id === playerId && <span className="badge">{t('you')}</span>}
+                  {game.voted.includes(seat.id) && (
+                    <span className={hasVoted(seat.id) ? 'badge pop' : 'badge'}>{t('votedBtn')}</span>
+                  )}
+                </div>
+                {hint?.text ? <p className="hint-text">{hint.text}</p> : <p className="muted">{t('noHintGiven')}</p>}
+              </div>
+              {inRound && seat.id !== playerId && (
+                <button
+                  type="button"
+                  className={game.myVote === seat.id ? 'btn primary small' : 'btn secondary small'}
+                  aria-pressed={game.myVote === seat.id}
+                  aria-label={t('voteFor', { name: seat.name })}
+                  onClick={() => onVote(seat.id)}
+                >
+                  {game.myVote === seat.id ? t('votedBtn') : t('voteBtn')}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <p className="muted center">{t('votedCount', { n: game.voted.length, total: seatCandidates.length })}</p>
       {isHost && (
@@ -257,7 +265,7 @@ export function Game({ room, game, playerId, intro, staged, onVote, onEndVote, o
         <>
           {game.stage === 'vote' && voteCard()}
           {game.stage === 'guess' && guessCard()}
-          {hintsCard()}
+          {game.stage !== 'vote' && hintsCard()}
         </>
       )}
       <div className="footer-actions">
