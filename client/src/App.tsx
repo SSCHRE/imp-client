@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Home } from './components/Home';
 import { JoinByLink } from './components/JoinByLink';
-import { LocalPlay } from './components/LocalPlay';
-import { LocalSetup } from './components/LocalSetup';
 import { Room } from './components/Room';
 import { useI18n, type Key } from './i18n';
-import { loadSetup, saveSetup, type LocalSetup as Setup } from './local';
 import { useRoom } from './useRoom';
-
-const localPath = '/pass';
 
 function codeFromPath() {
   const match = location.pathname.match(/^\/online\/(\d{6})\/?$/);
@@ -16,12 +11,9 @@ function codeFromPath() {
 }
 
 export function App() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const [linkCode, setLinkCode] = useState(codeFromPath);
   const [error, setError] = useState('');
-  const [local, setLocal] = useState(() => location.pathname === localPath);
-  const [setup, setSetup] = useState<Setup>(() => loadSetup(lang));
-  const [playing, setPlaying] = useState(false);
 
   const onError = useCallback((code: string) => setError(code), []);
   const {
@@ -49,8 +41,6 @@ export function App() {
   useEffect(() => {
     const onPop = () => {
       setLinkCode(codeFromPath());
-      setLocal(location.pathname === localPath);
-      setPlaying(false);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -69,25 +59,12 @@ export function App() {
   }, [room?.code]);
 
   useEffect(() => {
-    if (outdated && !local) location.replace('/');
-  }, [outdated, local]);
+    if (outdated) location.replace('/');
+  }, [outdated]);
 
   const goHome = () => {
     history.pushState(null, '', '/');
     setLinkCode(null);
-    setLocal(false);
-    setPlaying(false);
-  };
-
-  const openLocal = () => {
-    history.pushState(null, '', localPath);
-    setLocal(true);
-  };
-
-  const startLocal = (next: Setup) => {
-    saveSetup(next);
-    setSetup(next);
-    setPlaying(true);
   };
 
   const handleLeave = () => {
@@ -96,13 +73,7 @@ export function App() {
   };
 
   let screen;
-  if (local) {
-    screen = playing ? (
-      <LocalPlay setup={setup} onSetup={() => setPlaying(false)} onHome={goHome} />
-    ) : (
-      <LocalSetup initial={setup} onStart={startLocal} onBack={goHome} />
-    );
-  } else if (room) {
+  if (room) {
     screen = (
       <Room
         room={room}
@@ -125,7 +96,7 @@ export function App() {
   } else if (linkCode) {
     screen = <JoinByLink code={linkCode} pending={pending} onJoin={join} onBack={goHome} />;
   } else {
-    screen = <Home pending={pending} onCreate={create} onJoin={join} onLocal={openLocal} />;
+    screen = <Home pending={pending} onCreate={create} onJoin={join} />;
   }
 
   return (

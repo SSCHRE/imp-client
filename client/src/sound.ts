@@ -2,17 +2,15 @@ import { useSyncExternalStore } from 'react';
 
 const storageKey = 'imposter.muted';
 
-export type Cue = 'tap' | 'turn' | 'flip' | 'hide' | 'reveal' | 'win' | 'lose' | 'timeUp';
+export type Cue = 'tap' | 'turn' | 'flip' | 'reveal' | 'win' | 'lose';
 
 const notes: Record<Cue, [number, number][]> = {
   tap: [[660, 0.06]],
   turn: [[523, 0.1], [784, 0.16]],
   flip: [[392, 0.07], [587, 0.12]],
-  hide: [[587, 0.07], [392, 0.12]],
   reveal: [[330, 0.12], [415, 0.12], [494, 0.2]],
   win: [[523, 0.1], [659, 0.1], [784, 0.1], [1047, 0.25]],
   lose: [[392, 0.15], [330, 0.15], [262, 0.3]],
-  timeUp: [[880, 0.12], [880, 0.12], [880, 0.25]],
 };
 
 let muted = readMuted();

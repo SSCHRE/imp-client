@@ -1,6 +1,6 @@
 import { reducedMotion } from './motion';
 
-const targets = '.btn, .chip.selectable, .segmented button, .mode-toggle button, .chat-bar, .fold-head, .icon-btn, .round-btn';
+const targets = '.btn, .chip.selectable, .segmented button, .chat-bar, .fold-head, .icon-btn, .round-btn';
 
 export function installRipple() {
   document.addEventListener('pointerdown', (event) => {

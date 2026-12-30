@@ -1,6 +1,6 @@
 # Imposter
 
-A party word game you play in the browser, online with friends in a room or on a single phone that gets passed around.
+A party word game you play in the browser with friends in an online room.
 
 ## Structure
 
@@ -72,7 +72,7 @@ Fractions work too (`HINT_SECONDS=0.5`). The smoke tests use short values to exe
 - Languages: English and Dutch, picked from the browser and switchable in the banner.
 - Players reconnect to their room using a token stored in localStorage.
 - Join and leave events show up in the room chat, there are no popups.
-- After an update, open pages reload by themselves as soon as they reconnect to the new server. A pass-the-phone game is left alone until it is closed.
+- After an update, open pages reload by themselves as soon as they reconnect to the new server.
 - Rooms have a phase (`lobby`, `playing`, `reveal`) and a round counter; the same room is reused for every round.
 
 ## Chat
@@ -84,20 +84,13 @@ There is one chat per room and its message box is the only place to type during 
 - A hint that arrives after the turn has passed is posted as a normal message. A late guess is dropped.
 - The server does not filter messages, so a hint or chat message that spells out the secret word is shown to everyone, imposters included.
 
-## Pass the phone
-
-The home screen toggle switches to a local game on one device (`/pass`). Nothing is sent to the server.
-
-1. Enter 3 to 12 names, pick categories, imposter count, hints, word language and the discussion time. Names and settings are remembered in localStorage.
-2. Each player in turn sees a "pass the phone to" screen, taps to see their card (the word, or the imposter card with the category when hints are on) and hides it again before passing on.
-3. After the last card a discussion screen shows who starts and a countdown timer.
-4. Reveal shows the imposters and the word. Next round keeps the same players and deals a fresh word and new imposters straight away. Change setup goes back to the form with the same names.
-
-Imposter counts follow the same rules as online games.
-
 ## Sound and motion
 
 Sound effects are tiny WebAudio beeps generated in the browser, there are no audio files. The speaker button in the header mutes them and the choice is kept in localStorage. Animations are CSS plus a small canvas for confetti, and are skipped when the system asks for reduced motion. Round start and reveal effects only play when you see them happen, not after reloading the page.
+
+## Dark mode
+
+The sun and moon button in the header switches between light and dark. Until it is pressed the page follows the system setting. The choice is kept in localStorage.
 
 ## How a game works
 

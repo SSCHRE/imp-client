@@ -6,7 +6,17 @@
     <meta name="theme-color" content="#dc2626" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>Imposter - the party word game</title>
-    <meta name="description" content="Imposter is a party word game for friends, online or on one phone." />
+    <meta name="description" content="Imposter is a party word game to play online with friends." />
+    <script>
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem('imposter.theme');
+        } catch {}
+        const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

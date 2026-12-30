@@ -6,10 +6,9 @@ import { Segmented } from './Segmented';
 interface Props {
   settings: RoomSettings;
   onChange: (settings: RoomSettings) => void;
-  showPrivacy?: boolean;
 }
 
-export function SettingsForm({ settings, onChange, showPrivacy = true }: Props) {
+export function SettingsForm({ settings, onChange }: Props) {
   const { t } = useI18n();
   const set = (patch: Partial<RoomSettings>) => onChange({ ...settings, ...patch });
 
@@ -22,17 +21,15 @@ export function SettingsForm({ settings, onChange, showPrivacy = true }: Props) 
 
   return (
     <div className="settings">
-      {showPrivacy && (
-        <div className="field">
-          <span className="label">{t('privacy')}</span>
-          <Segmented
-            label={t('privacy')}
-            options={(['private', 'public'] as const).map((value) => ({ value, label: t(value) }))}
-            value={settings.privacy}
-            onChange={(privacy) => set({ privacy })}
-          />
-        </div>
-      )}
+      <div className="field">
+        <span className="label">{t('privacy')}</span>
+        <Segmented
+          label={t('privacy')}
+          options={(['private', 'public'] as const).map((value) => ({ value, label: t(value) }))}
+          value={settings.privacy}
+          onChange={(privacy) => set({ privacy })}
+        />
+      </div>
 
       <div className="field">
         <span className="label">{t('imposterCount')}</span>
